@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Изварино Фарма — R&D Радар перспективных молекул</title>
+  <style>
+    :root {
+      --navy: #1f3864;
+      --slate: #2f5597;
+      --teal: #0f766e;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --green-bg: #e2efda;
+      --green-tx: #14532d;
+      --red-bg: #fce4d6;
+      --red-tx: #7f1d1d;
+      --amber-bg: #fff2cc;
+      --amber-tx: #78350f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Calibri, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--slate));
+      color: #fff;
+      padding: 18px 20px;
+    }
+    header h1 { margin: 0 0 4px; font-size: 1.25rem; }
+    header p { margin: 0; font-size: 0.86rem; color: #d9e1f2; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 14px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .panel-title {
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    select, input[type="range"] { width: 100%; }
+    select {
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.88rem;
+    }
+    .slider-val { float: right; color: var(--navy); font-weight: 700; }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-lbl { font-size: 0.78rem; color: var(--muted); }
+    .kpi-val { font-size: 1.3rem; font-weight: 700; color: var(--navy); margin-top: 2px; }
+    .kpi-sub { font-size: 0.76rem; color: var(--teal); margin-top: 2px; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th {
+      background: var(--slate);
+      color: #fff;
+      text-align: left;
+      padding: 8px 9px;
+      white-space: nowrap;
+    }
+    td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .pos { background: var(--green-bg) !important; color: var(--green-tx); font-weight: 700; }
+    .neg { background: var(--red-bg) !important; color: var(--red-tx); }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-ok { background: var(--green-bg); color: var(--green-tx); }
+    .b-warn { background: var(--amber-bg); color: var(--amber-tx); }
+    .b-new { background: #dbeafe; color: #1e40af; }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+    }
+    .bar-lbl { width: 155px; flex-shrink: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; background: #eef2f6; height: 18px; border-radius: 4px; position: relative; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+    .bar-num { width: 82px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .rec-box {
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .rec-good { background: var(--green-bg); color: var(--green-tx); border: 1px solid #bbf7d0; }
+    .rec-bad { background: var(--red-bg); color: var(--red-tx); border: 1px solid #fecaca; }
+    .rec-info { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+    blockquote {
+      margin: 10px 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--slate);
+      background: #f8fafc;
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .btn-export {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+    .note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="padding:0">
+      <h1>🧬 ИЗВАРИНО ФАРМА — R&D-Радар перспективных молекул</h1>
+      <p>Интерактивный прототип поиска, приоритизации и сценарной оценки кандидатов для РФ (2026–2040)</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="panel">
+      <div class="panel-title">⚙️ Параметры выборки и сценарный пересчёт («Что если»)</div>
+      <div class="grid-3">
+        <div>
+          <label>Текущий срез радара</label>
+          <select id="currSlice"></select>
+        </div>
+        <div>
+          <label>Предыдущий срез (Было → Стало)</label>
+          <select id="prevSlice"></select>
+        </div>
+        <div>
+          <label>Направление (нозология)</label>
+          <select id="diseaseFilter">
+            <option value="ALL">Все (РПЖ + Инфаркт / ИБС)</option>
+            <option value="RPZ">Только РПЖ</option>
+            <option value="IM">Только Инфаркт / ИБС</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div>
+          <label>Цена препарата <span class="slider-val" id="priceVal">100%</span></label>
+          <input type="range" id="priceSlider" min="50" max="150" step="5" value="100" />
+        </div>
+        <div>
+          <label>Доля рынка (SOM) <span class="slider-val" id="somVal">100%</span></label>
+          <input type="range" id="somSlider" min="50" max="150" step="5" value="100" />
+        </div>
+        <div>
+          <label>Сдвиг запуска <span class="slider-val" id="shiftVal">0 лет</span></label>
+          <input type="range" id="shiftSlider" min="-1" max="3" step="1" value="0" />
+        </div>
+        <div>
+          <label>Ставка WACC (гос.) <span class="slider-val" id="waccVal">7%</span></label>
+          <input type="range" id="waccSlider" min="5" max="18" step="1" value="7" />
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="kpi"><div class="kpi-lbl">Кандидатов в выпуске</div><div class="kpi-val" id="kpiCount">—</div><div class="kpi-sub" id="kpiRaw">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Лидер рейтинга</div><div class="kpi-val" id="kpiLeader">—</div><div class="kpi-sub" id="kpiLeaderSub">—</div></div>
+      <div class="kpi"><div class="kpi-lbl" id="kpiRnpvLbl">Макс. rNPV (7%)</div><div class="kpi-val" id="kpiMaxRnpv">—</div><div class="kpi-sub">Stage-Gate с господдержкой</div></div>
+      <div class="kpi"><div class="kpi-lbl">Проектов с rNPV &gt; 0</div><div class="kpi-val" id="kpiPosCount">—</div><div class="kpi-sub">Горизонт 2026–2040 гг.</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabRank">📊 Рейтинг и экономика</button>
+      <button class="tab-btn" data-tab="tabDossier">📋 Досье кандидатов</button>
+      <button class="tab-btn" data-tab="tabDiff">🔄 Динамика срезов</button>
+    </div>
+
+    <div id="tabRank" class="tab-pane active">
+      <div class="panel">
+        <div class="panel-title">Сводный рейтинг и экономика кандидатов (млн ₽ без НДС)</div>
+        <div class="table-wrap">
+          <table id="rankTable">
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Молекула</th>
+                <th>Болезнь</th>
+                <th>Трек</th>
+                <th>Фаза</th>
+                <th class="num">Fit</th>
+                <th class="num">Запуск</th>
+                <th class="num">Выручка 15л</th>
+                <th class="num">NPV (гос.)</th>
+                <th class="num">rNPV (гос.)</th>
+                <th class="num">rNPV (18%)</th>
+                <th class="num">Рейтинг</th>
+                <th>QA</th>
+                <th>Сдвиг</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="note">Примечание: выручку кандидатов нельзя суммировать, так как препараты конкурируют за общие когорты пациентов.</div>
+        <button class="btn-export" id="exportCsvBtn">📥 Скачать таблицу расчёта (CSV для Excel)</button>
+      </div>
+      <div class="panel">
+        <div class="panel-title" id="chartTitle">Stage-Gate rNPV с господдержкой (млн ₽)</div>
+        <div id="rnpvChart"></div>
+      </div>
+    </div>
+
+    <div id="tabDossier" class="tab-pane">
+      <div class="panel">
+        <label>Выберите молекулу для просмотра досье</label>
+        <select id="dossierSelect" style="max-width:360px; margin-bottom:12px"></select>
+        <div id="dossierContent"></div>
+      </div>
+    </div>
+
+    <div id="tabDiff" class="tab-pane">
+      <div class="panel">
+        <div class="panel-title">Динамика приоритетов: сравнение двух датированных срезов («Было → Стало»)</div>
+        <div id="diffContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {"slices": {"2026-09-01 — 2026-12-01 (Осень 2026)": {"total_raw": 95, "candidates": [{"molecule": "tinengotinib", "mol_key": "TINENGOTINIB", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1a_RPZ", "track": "Трек 1а (Таблетки)", "phase": "PHASE2", "fit": 5, "peak_code": "FAST_Y3", "ev_coef": 0.995, "qa": "ОК", "sponsor": "TransThera Sciences (Nanjing), Inc.", "country": "Китай / США", "id": "NCT07871110", "link": "https://clinicaltrials.gov/study/NCT07871110", "n": 182, "quote": "The goal of this clinical trial is to learn if tinengotinib combined with darolutamide or enzalutamide works to treat participants with metastatic castration-resistant prostate cancer (mCRPC) who have progressed on prior androgen receptor pathway inhibitors (ARPIs).", "summary": "Цель этого клинического испытания - выяснить, может ли комбинация тиненготиниба с даролутамидом или энзальтамидом помогать пациентам с метастатическим кастрационно-резистентным раком простаты (mCRPC), у которых ранее неэффективна терапия ингибиторами пути рецептора андрогена (ARPI)."}, {"molecule": "JNJ-101556143", "mol_key": "JNJ-101556143", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1a_RPZ", "track": "Трек 1а (Таблетки)", "phase": "PHASE2", "fit": 5, "peak_code": "FAST_Y3", "ev_coef": 0.99, "qa": "ОК", "sponsor": "Janssen Research & Development, LLC", "country": "Япония / Китай / США", "id": "NCT07832292", "link": "https://clinicaltrials.gov/study/NCT07832292", "n": 100, "quote": "Participants will receive JNJ-101556143 orally.", "summary": "Исследование оценивает эффективность JNJ-101556143 у участников с метастатическим аденокарцином предстательной железы, не реагирующим на гормональную терапию (mAPMR)."}, {"molecule": "RBD1119", "mol_key": "RBD1119", "disease": "Инфаркт / ИБС", "cohort": "ИБС / атеросклероз (вторичная профилактика)", "sam_base": 39089.0, "arch": "T2_IM", "track": "Трек 2 (РНК/ген/клетки)", "phase": "PHASE2", "fit": 5, "peak_code": "SLOW_Y6", "ev_coef": 0.996, "qa": "ОК", "sponsor": "Ribocure Pharmaceuticals AB", "country": "США", "id": "NCT07884136", "link": "https://clinicaltrials.gov/study/NCT07884136", "n": 200, "quote": "RBD1119 is a GalNAc-conjugated siRNA that targets factor XI mRNA in hepatocytes.", "summary": "Исследование RBD1119, siRNA, направленного на ген фактора XI в печени, будет оценивать его фармакодинамику, безопасность и фармакокинетику у пациентов с стабильной коронарной артериальной болезнью (CAD)."}, {"molecule": "pelacarsen", "mol_key": "PELACARSEN", "disease": "Инфаркт / ИБС", "cohort": "ИБС / атеросклероз (вторичная профилактика)", "sam_base": 39089.0, "arch": "T2_IM", "track": "Трек 2 (РНК/ген/клетки)", "phase": "PHASE2", "fit": 5, "peak_code": "SLOW_Y6", "ev_coef": 0.95, "qa": "ОК", "sponsor": "The Egyptian heart journal : (EHJ) : official bulletin of the Egyptian Society of Cardiology", "country": "Международное / прочие", "id": "PMID:43108272", "link": "https://pubmed.ncbi.nlm.nih.gov/43108272/", "n": 0, "quote": "pelacarsen 80 mg subcutaneously every 4 weeks reduced Lp(a) by 78.4% at 12 months (vs. 3.2% with placebo) but did not reduce the four-point composite of cardiovascular death, non-fatal myocardial infarction, non-fatal stroke, or urgent coronary revascularization over a median 4.7 years (12.3% vs. 12.1%; hazard ratio 1.02, 95% CI 0.90-1.15).", "summary": "Пелакарсен, антисенс-олигонуклеотид подкожного введения каждые 4 недели, значительно уменьшил уровень Lp(a) (на 78,4%) у пациентов с уже установленным сердечно-сосудистым заболеванием и уровнем Lp(a) ≥ 70 мг/дл, но не улучшил основные сердечно-сосудистые исходы."}, {"molecule": "AXT-1003", "mol_key": "AXT-1003", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1a_RPZ", "track": "Трек 1а (Таблетки)", "phase": "PHASE1", "fit": 4, "peak_code": "STD_Y4", "ev_coef": 0.99, "qa": "ОК", "sponsor": "Axter Therapeutics (Beijing) Co., Ltd", "country": "Китай / США", "id": "NCT07897071", "link": "https://clinicaltrials.gov/study/NCT07897071", "n": 105, "quote": "AXT-1003：Ascending oral doses from 10 mg to 40 mg BID, to determine MTD and RP2D. Enzalutamide: Fixed dose of 160 mg QD orally, administered orally in combination.", "summary": "Цель этого исследования - оценить эффективность и безопасность комбинации AXT-1003 с энзалутамидом у пациентов с продвинутым раком простаты. Исследование состоит из двух фаз: первой фазы для определения максимальной терпимой дозы (MTD) и рекомендованной дозы для фазы 2 (RP2D), а второй фазы для исследования антитumorной активности."}, {"molecule": "rucaparib", "mol_key": "RUCAPARIB", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1a_RPZ", "track": "Трек 1а (Таблетки)", "phase": "PHASE2", "fit": 3, "peak_code": "STD_Y4", "ev_coef": 0.95, "qa": "УТОЧНИТЬ_ФОРМУ", "sponsor": "JCO precision oncology", "country": "Международное / прочие", "id": "PMID:42886888", "link": "https://pubmed.ncbi.nlm.nih.gov/42886888/", "n": 0, "quote": "Plasma-derived GIS was associated with improved rPFS and higher response rates in rucaparib-treated patients and further stratified outcomes within mutation-defined populations.", "summary": "Исследование TRITON2 показало, что геномная нестабильность, определенная на основе плазмы, связана с улучшенными результатами в терапии рукапарибом у пациентов с метастатическим кастрационно-резистентным раком простаты и дополнительно структурирует результаты внутри популяций с определенными мутациями."}, {"molecule": "Sacituzumab tirumotecan", "mol_key": "SACITUZUMAB TIRUMOTECAN", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1b_RPZ", "track": "Трек 1б (Инъекции/ADC)", "phase": "PHASE1|PHASE2", "fit": 2, "peak_code": "STD_Y5", "ev_coef": 0.999, "qa": "ОК", "sponsor": "Merck Sharp & Dohme LLC", "country": "США", "id": "NCT07908524", "link": "https://clinicaltrials.gov/study/NCT07908524", "n": 290, "quote": "Sacituzumab tirumotecan (sac-TMT) is a trial medicine that is an antibody drug conjugate (ADC). Opevesostat is another trial medicine designed to block the body from making steroid hormones that cause the cancer cells to grow.", "summary": "Исследователи изучают новый метод лечения метастатического сопротивляемого аденогенитальному раку простаты (mCRPC/APMR) с использованиемSacituzumab tirumotecan (sac-TMT), антитела-дrug-конjugate (ADC)."}, {"molecule": "QLS2401", "mol_key": "QLS2401", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1b_RPZ", "track": "Трек 1б (Инъекции/ADC)", "phase": "PHASE1", "fit": 2, "peak_code": "STD_Y5", "ev_coef": 0.998, "qa": "ПРОВЕРИТЬ_МОДАЛЬНОСТЬ", "sponsor": "Shanghai Qilu Pharmaceutical Research and Development Center LTD", "country": "Китай / США", "id": "NCT07869888", "link": "https://clinicaltrials.gov/study/NCT07869888", "n": 252, "quote": "QLS2401 (Participants will receive QLS2401 via intravenous (IV) or subcutaneous injection)", "summary": "Это открытое, этапа I клиническое исследование с повышением дозы и расширением эффективности оценивает безопасность, переносимость, фармакокинетический профиль, иммуногенность и предварительную антитumorную активность QLS2401 как монотерапии у пациентов с продвинутым раком простаты."}, {"molecule": "REGN21353", "mol_key": "REGN21353", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1b_RPZ", "track": "Трек 1б (Инъекции/ADC)", "phase": "PHASE1|PHASE2", "fit": 2, "peak_code": "STD_Y5", "ev_coef": 0.996, "qa": "ПРОВЕРИТЬ_МОДАЛЬНОСТЬ; УТОЧНИТЬ_ФОРМУ", "sponsor": "Regeneron Pharmaceuticals", "country": "США", "id": "NCT07850921", "link": "https://clinicaltrials.gov/study/NCT07850921", "n": 192, "quote": "This study will test an experimental Regeneron drug called REGN21353 (Administered per the protocol) to see if it can help treat previously treated prostate cancer that has spread (also called metastatic castration-resistant prostate cancer or mCRPC).", "summary": "Исследование проверяет экспериментальное лекарство REGN21353 (Administered per the protocol) для лечения метастатического сопротивляемого к аledged castration prostate cancer (mCRPC)."}, {"molecule": "YMI024", "mol_key": "YMI024", "disease": "Инфаркт / ИБС", "cohort": "ИБС / атеросклероз (вторичная профилактика)", "sam_base": 39089.0, "arch": "T1b_IM", "track": "Трек 1б (Инъекции/ADC)", "phase": "PHASE2", "fit": 2, "peak_code": "STD_Y5", "ev_coef": 0.995, "qa": "ПРОВЕРИТЬ_МОДАЛЬНОСТЬ; УТОЧНИТЬ_ФОРМУ", "sponsor": "Novartis Pharmaceuticals", "country": "Япония / США", "id": "NCT07830719", "link": "https://clinicaltrials.gov/study/NCT07830719", "n": 180, "quote": "The purpose of this Phase 2b study is to investigate the efficacy in reducing systemic inflammation, safety, tolerability, and dose response of five doses of YMI024, as compared to placebo in adult participants with stable coronary artery disease (CAD) and residual inflammatory risk defined by elevated high-sensitivity C-reactive protein (hsCRP) (≥2 mg/L).", "summary": "Этот фазы 2b исследование изучает эффективность в уменьшении системной воспаления, безопасность и переносимость пяти доз YMI024 по сравнению с плацебо у взрослых пациентов с стабильной коронарной артериальной болезнью (CAD) и остаточным воспалительным риском, определённым повышенным высокочувствительным C-реактивным белком (hsCRP) (≥2 мг/л)."}, {"molecule": "JANX013, JANX007", "mol_key": "JANX013, JANX007", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1b_RPZ", "track": "Трек 1б (Инъекции/ADC)", "phase": "PHASE1", "fit": 2, "peak_code": "STD_Y5", "ev_coef": 0.991, "qa": "ПРОВЕРИТЬ_МОДАЛЬНОСТЬ", "sponsor": "Janux Therapeutics", "country": "США", "id": "NCT07813637", "link": "https://clinicaltrials.gov/study/NCT07813637", "n": 110, "quote": "This study is a first-in human, Phase 1, open-label, multicenter study to assess the safety, tolerability, pharmacokinetic (PK), pharmacodynamic (PD), and the preliminary efficacy of JANX013 in combination with JANX007 in adults with metastatic castration-resistant prostate cancer (mCRPC).", "summary": "Фаза 1 испытание для изучения комбинации молекул JANX013 и JANX007 у пациентов с mCRPC, введённых инъекциями или инфузиями."}, {"molecule": "GI-102", "mol_key": "GI-102", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1b_RPZ", "track": "Трек 1б (Инъекции/ADC)", "phase": "PHASE1|PHASE2", "fit": 2, "peak_code": "STD_Y5", "ev_coef": 0.991, "qa": "УТОЧНИТЬ_ФОРМУ", "sponsor": "GI Innovation, Inc.", "country": "США", "id": "NCT07871435", "link": "https://clinicaltrials.gov/study/NCT07871435", "n": 107, "quote": "The purpose of this clinical trial is to evaluate the safety, tolerability, and preliminary anti-cancer activity of GI-102 in combination with pasritamig in adult men with metastatic castration-resistant prostate cancer (mCRPC) whose cancer has progressed after previous treatment with a novel hormonal therapy (NHT).", "summary": "Клиническое исследование оценивает безопасность, переносимость и предварительную антитumorную активность GI-102 в комбинации с pasritamig у взрослых мужчин с метастатическим сопротивляемым к альфа-блокаторам раком простаты (mCRPC), чей рак прогрессировал после предыдущего лечения новыми гормональными препаратами."}, {"molecule": "ziltivekimab", "mol_key": "ZILTIVEKIMAB", "disease": "Инфаркт / ИБС", "cohort": "ИБС / атеросклероз (вторичная профилактика)", "sam_base": 39089.0, "arch": "T1b_IM", "track": "Трек 1б (Инъекции/ADC)", "phase": "PHASE2", "fit": 2, "peak_code": "STD_Y5", "ev_coef": 0.95, "qa": "УТОЧНИТЬ_ФОРМУ", "sponsor": "Frontiers in cardiovascular medicine", "country": "США", "id": "PMID:43101115", "link": "https://pubmed.ncbi.nlm.nih.gov/43101115/", "n": 0, "quote": "ZEUS topline result underscores the need for cardiovascular outcomes.", "summary": "Клинические испытания показали, что зилтивикимаб снижает маркеры воспаления в исследовании RESCUE, но спонсорский результат ZEUS подчеркивает необходимость измерения кардиоваскулярных исходов."}]}, "2026-08-01 — 2026-09-01 (Август 2026)": {"total_raw": 78, "candidates": [{"molecule": "TT00420", "mol_key": "TINENGOTINIB", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1a_RPZ", "track": "Трек 1а (Таблетки)", "phase": "PHASE1", "fit": 5, "peak_code": "STD_Y4", "ev_coef": 0.995, "qa": "ОК", "sponsor": "TransThera Sciences (Nanjing), Inc.", "country": "Китай / США", "id": "NCT07871110", "link": "https://clinicaltrials.gov/study/NCT07871110", "n": 182, "quote": "An Open-label, Multicenter, Phase II Clinical Study to Evaluate the Safety, Efficacy and Pharmacokinetics of TT00420 Tablets Combined With Novel Endocrine Therapy in Patients With Metastatic Castration-resistant Prostate Cancer (mCRPC) Progressing After Prior Treatment", "summary": "Исследование оценивает безопасность, эффективность и фармакокинетику таблеток TT00420 в сочетании с новыми эндокринными терапиями у пациентов с метастатическим сопротивляемым к кастрации раком простаты (mCRPC), прогрессирующим после предыдущего лечения."}, {"molecule": "MRT-2359", "mol_key": "MRT-2359", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1a_RPZ", "track": "Трек 1а (Таблетки)", "phase": "PHASE2", "fit": 5, "peak_code": "FAST_Y3", "ev_coef": 0.978, "qa": "ОК", "sponsor": "Monte Rosa Therapeutics, Inc", "country": "США", "id": "NCT07745361", "link": "https://clinicaltrials.gov/study/NCT07745361", "n": 25, "quote": "This Phase 2, open-label, multicenter study is conducted in patients with castration-resistant prostate cancer.", "summary": "Исследование оценивает эффективность и безопасность комбинации МРТ-2359 с апалутамидом у пациентов с резистентным к кастрации раком простаты."}, {"molecule": "JNJ-101556143", "mol_key": "JNJ-101556143", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T2_RPZ", "track": "Трек 2 (РНК/ген/клетки)", "phase": "PHASE1", "fit": 5, "peak_code": "SLOW_Y6", "ev_coef": 0.99, "qa": "УТОЧНИТЬ_ФОРМУ", "sponsor": "Janssen Research & Development, LLC", "country": "Япония / Китай / США", "id": "NCT07832292", "link": "https://clinicaltrials.gov/study/NCT07832292", "n": 100, "quote": "A Phase 2, Open-label, Multicenter, Single-arm Trial of JNJ-101556143, an Androgen Receptor-targeted Regulated Induced Proximity Targeting Chimera (RIPTAC™) Therapeutic in Participants With Metastatic Androgen Pathway Modulation-Resistant Prostate Cancer", "summary": "Исследование JNJ-101556143, РИПТАК™ терапевтического чимера, целевой для рецептора андрогена, в участниках с метастатическим раком простаты, резистентным к модификации пути андрогенов."}, {"molecule": "ADI-212", "mol_key": "ADI-212", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T2_RPZ", "track": "Трек 2 (РНК/ген/клетки)", "phase": "PHASE1|PHASE2", "fit": 5, "peak_code": "SLOW_Y6", "ev_coef": 0.972, "qa": "УТОЧНИТЬ_ФОРМУ", "sponsor": "Adicet Therapeutics", "country": "США", "id": "NCT07793435", "link": "https://clinicaltrials.gov/study/NCT07793435", "n": 12, "quote": "This is a Phase 1/2 multicenter, open-label, dose finding and dose expansion study of ADI-212 in participants with metastatic castration-resistant prostate cancer (mCRPC).", "summary": "Это фаза 1/2 многоцентровое, открытый, дозовый поиск и расширение исследования ADI-212 у участников с метастатическим сопротивляемым к андрогенам раком простаты (mCRPC)."}, {"molecule": "AXT-1003", "mol_key": "AXT-1003", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1a_RPZ", "track": "Трек 1а (Таблетки)", "phase": "PHASE1", "fit": 3, "peak_code": "STD_Y4", "ev_coef": 0.99, "qa": "УТОЧНИТЬ_ФОРМУ", "sponsor": "Axter Therapeutics (Beijing) Co., Ltd", "country": "Китай / США", "id": "NCT07897071", "link": "https://clinicaltrials.gov/study/NCT07897071", "n": 105, "quote": "An Open-label, Multicenter, Phase I Clinical Study to Evaluate the Safety, Tolerability, Pharmacokinetics and Efficacy of AXT-1003 Combination With Enzalutamide in Patients With Metastatic Castration-Resistant Prostate Cancer (mCRPC)", "summary": "Молекула AXT-1003 находится на фазе Phase 1 и представляет собой таблетки. Исследование включает пациентов с mCRPC и сочетает AXT-1003 с энзалутамидом."}, {"molecule": "berzosertib", "mol_key": "BERZOSERTIB", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1a_RPZ", "track": "Трек 1а (Таблетки)", "phase": "PHASE2", "fit": 3, "peak_code": "STD_Y4", "ev_coef": 0.95, "qa": "УТОЧНИТЬ_ФОРМУ", "sponsor": "Cancer research communications", "country": "Международное / прочие", "id": "PMID:42636061", "link": "https://pubmed.ncbi.nlm.nih.gov/42636061/", "n": 0, "quote": "Berzosertib + carboplatin demonstrated lower ORR and more frequent ≥ grade 3 TrAEs compared with docetaxel with carboplatin in this heavily pretreated, biomarker-unselected population.", "summary": "Берзосертб в комбинации с карбоплатином показал более низкую ORR и более частые ≥ трети побочные эффекты по сравнению с докетакселом с карбоплатином в популяции пациентов с метастатическим сопротивляемым к альдостерону раком простаты, ранее прошедших терапию."}, {"molecule": "PROSTVAC", "mol_key": "PROSTVAC", "disease": "РПЖ", "cohort": "Локализованный РПЖ", "sam_base": 43880.0, "arch": "T1b_RPZ", "track": "Трек 1б (Инъекции/ADC)", "phase": "PHASE2", "fit": 2, "peak_code": "STD_Y5", "ev_coef": 0.95, "qa": "ОК", "sponsor": "MED", "country": "Международное / прочие", "id": "PMID:42671172", "link": "https://pubmed.ncbi.nlm.nih.gov/42671172/", "n": 0, "quote": "This secondary analysis evaluated 26 patients from a Phase II neoadjuvant PROSTVAC trial who underwent RP.", "summary": "Во вторичном анализеPhase II клинического испытания с neoadjuvantным PROSTVAC было оценено 26 пациентов, которые подверглись радикальной простатэктомии. Наблюдаемая биохимическая рецидивная свобода (BCR-FS) была выше у иммунологических реагировавших пациентов, и ни один из пациентов не развил метастазы."}, {"molecule": "pTVG-HP", "mol_key": "PTVG-HP", "disease": "РПЖ", "cohort": "mCRPC", "sam_base": 14000.0, "arch": "T1b_RPZ", "track": "Трек 1б (Инъекции/ADC)", "phase": "PHASE2", "fit": 2, "peak_code": "STD_Y5", "ev_coef": 0.95, "qa": "УТОЧНИТЬ_ФОРМУ", "sponsor": "Clinical genitourinary cancer", "country": "США", "id": "PMID:42303538", "link": "https://pubmed.ncbi.nlm.nih.gov/42303538/", "n": 0, "quote": "The median overall survival of 48 patients treated with pTVG-HP was 13.4 years versus 8.6 years for 49 patients treated with placebo (hazard ratio [HR] = 0.42, 95% confidence interval [CI], 0.20-0.90).", "summary": "Исследование продлило жизнь пациентов с РПЖ, повторно рецидивирующим при увеличении ПСА, через введение вакцины pTVG-HP на основе ДНК, что свидетельствует о потенциальной долгосрочной пользе вакцины."}]}}, "max_znvlp": {"РПЖ": 304714.0, "Инфаркт / ИБС": 4402.0}};
+
+    const YEARS = Array.from({length: 15}, (_, i) => 2026 + i);
+    const PHASE_PARAMS = {
+      "EARLY_PHASE1": [0.08, 5],
+      "PHASE1": [0.10, 5],
+      "PHASE1|PHASE2": [0.15, 4],
+      "PHASE2": [0.20, 3],
+      "PHASE2|PHASE3": [0.35, 3],
+      "PHASE3": [0.50, 2]
+    };
+    const PTRANS = {5: 1.00, 4: 0.90, 3: 0.75, 2: 0.50, 1: 0.25, 0: 0.00};
+    const PEAK_PROFILES = {
+      "FAST_Y3": [0.30, 0.70, 1.00, 1.00, 0.95, 0.85, 0.75, 0.70, 0.65, 0.60, 0.60, 0.60, 0.60],
+      "STD_Y4":  [0.20, 0.50, 0.80, 1.00, 1.00, 0.95, 0.85, 0.75, 0.70, 0.65, 0.65, 0.65, 0.65],
+      "STD_Y5":  [0.15, 0.35, 0.60, 0.85, 1.00, 1.00, 0.90, 0.80, 0.75, 0.70, 0.70, 0.70, 0.70],
+      "SLOW_Y6": [0.05, 0.15, 0.35, 0.60, 0.85, 1.00, 1.00, 0.95, 0.90, 0.85, 0.85, 0.85, 0.85]
+    };
+    const ARCHETYPES = {
+      "T1a_RPZ": [0, 0, 0.45, 0.15, 10, 130000, 100, 125, 180, 160, 90, 0.14, 0.08, 0.09, 0.20, 1.00, 0.92],
+      "T1a_IM":  [0, 0, 0.35, 0.12, 12,   3800,  50,  75, 160,  85, 50, 0.16, 0.10, 0.08, 0.22, 1.00, 0.60],
+      "T1b_RPZ": [0, 0, 0.35, 0.12,  8, 160000, 120, 150, 220, 240,160, 0.22, 0.10, 0.10, 0.20, 0.50, 0.90],
+      "T1b_IM":  [0, 0, 0.25, 0.10, 12,   4200,  60,  80, 200, 210,140, 0.22, 0.10, 0.08, 0.22, 0.50, 0.80],
+      "T2_RPZ":  [1, 1, 0.15, 0.06,  1, 4500000,  0,   0, 650, 400,500, 0.25, 0.10, 0.00, 0.15, 0.50, 1.00],
+      "T2_IM":   [1, 1, 0.15, 0.06,  1,  650000,  0,   0, 450, 250,300, 0.25, 0.10, 0.00, 0.15, 0.50, 1.00]
+    };
+    const CLINICAL_NOTES = {
+      "TINENGOTINIB": ["good", "Лицензирование + локализация (Приоритет №1)", "Мультикиназный ингибитор (Aurora/FGFR/VEGFR) в Фазе 2 при mCRPC после прогрессирования на ARPI. Закрывает потребность пациентов без мутаций BRCA1/2."],
+      "JNJ-101556143": ["good", "Высокий приоритет: Наблюдать до данных Фазы 2", "Пероральный препарат нового класса RIPTAC™ (Janssen) при резистентном РПЖ. Перешёл из Фазы 1 в Фазу 2; требуется проверка патентов и прав оригинатора."],
+      "RBD1119": ["info", "R&D-партнёрство (Трек 2, с господдержкой)", "GalNAc-siRNA против мРНК фактора XI в гепатоцитах для вторичной профилактики ИБС. Низкий риск кровотечений, но требует расширения охвата пациентов."],
+      "PELACARSEN": ["bad", "Снизить приоритет (отрицательный исход КИ)", "Антисенс-олигонуклеотид снизил Lp(a) на 78,4%, но не показал достоверного снижения частоты MACE (HR 1,02; 95% ДИ 0,90–1,15)."],
+      "ZILTIVEKIMAB": ["bad", "Отклонить (нейтральный результат ZEUS)", "Антитело к IL-6 снижало маркеры воспаления, но в исследовании ZEUS зафиксирован нейтральный результат по сердечно-сосудистым исходам."],
+      "RUCAPARIB": ["info", "Дженерик-анализ (не NME)", "Одобренный в мире PARP-ингибитор (Rubraca), отсутствует в ЖНВЛП РФ. Возможен только как воспроизведённый препарат после проверки патентов РФ."],
+      "AXT-1003": ["info", "Наблюдать (Фаза 1, Китай/США)", "Пероральный кандидат в комбинации с энзалутамидом при mCRPC (N=105). Высокий потенциал при переходе во II фазу."]
+    };
+
+    function excelNpv(rate, cfList) {
+      let s = 0;
+      for (let i = 0; i < cfList.length; i++) {
+        s += cfList[i] / Math.pow(1 + rate, i + 1);
+      }
+      return s;
+    }
+
+    function evaluateSlice(sliceName, disFilter, priceMult, somMult, launchShift, waccGov) {
+      const rawList = DATA.slices[sliceName].candidates;
+      const filtered = rawList.filter(c => {
+        if (disFilter === "RPZ") return c.disease === "РПЖ";
+        if (disFilter === "IM") return c.disease === "Инфаркт / ИБС";
+        return true;
+      });
+
+      const scored = filtered.map(c => {
+        const a = ARCHETYPES[c.arch];
+        const isT2 = a[0] === 1;
+        const [posPh, baseTtm] = PHASE_PARAMS[c.phase];
+        const ttm = Math.max(1, baseTtm + a[1] + launchShift);
+        const launchYr = 2026 + ttm;
+        const curve = PEAK_PROFILES[c.peak_code];
+        const samShare = a[2];
+        const somPeak = a[3] * somMult;
+        const course = a[4];
+        const price2026 = a[5] * priceMult;
+        const [upfront, milestones, rdTot, eq2026, cl2026] = [a[6], a[7], a[8], a[9], a[10]];
+        const [rawPct, prodPct, royPct, sgaPct, modCoef] = [a[11], a[12], a[13], a[14], a[15]];
+        const mktRf = c.cohort === "Острый ИМ (AMI)" ? 1.0 : a[16];
+        const posEff = posPh * (PTRANS[c.fit] || 0.5) * modCoef;
+
+        const maxZ = DATA.max_znvlp[c.disease] || 200000;
+        const mktScore = isT2 ? 70 : (price2026 <= maxZ ? 100 : 30);
+        const jnvlpStatus = isT2 ? "БМКП (вне ЖНВЛП)" : (price2026 <= maxZ ? "ОК (≤ ЖНВЛП)" : "ВЫШЕ ЖНВЛП");
+
+        const revB = new Array(15).fill(0);
+        const rev = new Array(15).fill(0);
+        const rawC = new Array(15).fill(0);
+        const opexC = new Array(15).fill(0);
+        const ebitda = new Array(15).fill(0);
+        const eqInv = new Array(15).fill(0);
+        const clInv = new Array(15).fill(0);
+        const rdT = new Array(15).fill(0);
+
+        for (let t = 0; t < 15; t++) {
+          const yr = YEARS[t];
+          if (yr >= launchYr) {
+            const sc = curve[Math.min(yr - launchYr, curve.length - 1)];
+            revB[t] = (Math.round(c.sam_base * samShare) * somPeak * c.ev_coef * course * price2026 * mktRf / 1e6) * sc;
+          }
+          const vLoe = yr > 2039 ? 0.50 : 1.0;
+          const pLoe = yr > 2039 ? 0.60 : 1.0;
+          const gP = isT2 ? 0.06 : 0.04;
+          rev[t] = revB[t] * Math.pow(1 + gP, t) * vLoe * pLoe;
+          rawC[t] = -revB[t] * vLoe * rawPct * Math.pow(1.075, t);
+          opexC[t] = -revB[t] * vLoe * (prodPct + sgaPct) * Math.pow(1.06, t) - rev[t] * royPct;
+          ebitda[t] = rev[t] + rawC[t] + opexC[t];
+
+          if (launchYr <= 2027) {
+            if (yr === 2026) { eqInv[t] = -eq2026; clInv[t] = -cl2026; }
+          } else {
+            if (yr === launchYr - 2) {
+              eqInv[t] = -0.3 * eq2026 * Math.pow(1.08, t);
+              clInv[t] = -0.3 * cl2026 * Math.pow(1.08, t);
+            } else if (yr === launchYr - 1) {
+              eqInv[t] = -0.7 * eq2026 * Math.pow(1.08, t);
+              clInv[t] = -0.7 * cl2026 * Math.pow(1.08, t);
+            }
+          }
+          if (yr < launchYr) rdT[t] = -rdTot / ttm;
+        }
+
+        const sumEq = eqInv.reduce((acc, x) => acc + x, 0);
+        const sumCl = clInv.reduce((acc, x) => acc + x, 0);
+        const capBase = upfront + milestones - sumEq - sumCl;
+        const da = YEARS.map(yr => (yr >= launchYr && yr < launchYr + 7) ? -capBase / 7.0 : 0);
+        const ebit = ebitda.map((v, t) => v + da[t] + rdT[t]);
+        const nwc = rev.map(v => v * 0.15);
+        const dnwc = nwc.map((v, t) => t === 0 ? -v : -(v - nwc[t - 1]));
+        const pre = YEARS.map(yr => -((yr === 2026 ? upfront : 0) + (yr < launchYr ? rdTot / ttm : 0)));
+        const post = YEARS.map((yr, t) => -(yr === launchYr - 1 ? milestones : 0) + eqInv[t] + clInv[t]);
+
+        let loss = 0;
+        const fcf = new Array(15).fill(0);
+        for (let t = 0; t < 15; t++) {
+          let tax = 0;
+          if (ebit[t] < 0) {
+            loss -= ebit[t];
+          } else {
+            const used = Math.min(loss, ebit[t] * 0.50);
+            loss -= used;
+            tax = -(ebit[t] - used) * 0.25;
+          }
+          fcf[t] = ebitda[t] + tax + dnwc[t] + pre[t] + post[t];
+        }
+        const pvPre18 = pre[0] + excelNpv(0.18, pre.slice(1));
+        const npv18 = fcf[0] + excelNpv(0.18, fcf.slice(1));
+        const rnpv18 = pvPre18 + posEff * (npv18 - pvPre18);
+
+        const capBaseG = upfront + milestones - sumEq - sumCl * 0.60;
+        const daG = YEARS.map(yr => (yr >= launchYr && yr < launchYr + 7) ? -capBaseG / 7.0 : 0);
+        const rdG = YEARS.map(yr => yr < launchYr ? -(rdTot / ttm) * 0.50 : 0);
+        const ebitG = isT2 ? ebitda.map((v, t) => v + daG[t] + rdG[t]) : ebit.slice();
+        const preG = isT2 ? YEARS.map(yr => -((yr === 2026 ? upfront : 0) + (yr < launchYr ? (rdTot / ttm) * 0.50 : 0))) : pre.slice();
+        const postG = isT2 ? YEARS.map((yr, t) => -(yr === launchYr - 1 ? milestones : 0) + eqInv[t] + clInv[t] * 0.60) : post.slice();
+
+        let gloss = 0;
+        const gfcf = new Array(15).fill(0);
+        for (let t = 0; t < 15; t++) {
+          let gtax = 0;
+          if (ebitG[t] < 0) {
+            gloss -= ebitG[t];
+          } else {
+            const used = Math.min(gloss, ebitG[t] * 0.50);
+            gloss -= used;
+            gtax = -(ebitG[t] - used) * 0.25;
+          }
+          gfcf[t] = ebitda[t] + gtax + dnwc[t] + preG[t] + postG[t];
+        }
+        const pvPreG = preG[0] + excelNpv(waccGov, preG.slice(1));
+        const npvG = gfcf[0] + excelNpv(waccGov, gfcf.slice(1));
+        const rnpvG = pvPreG + posEff * (npvG - pvPreG);
+
+        return {
+          ...c,
+          launchYr,
+          samPatients: Math.round(c.sam_base * samShare),
+          peakPatients: Math.round(c.sam_base * samShare * somPeak * c.ev_coef * mktRf),
+          price2026: Math.round(price2026),
+          jnvlpStatus,
+          rev15: rev.reduce((acc, x) => acc + x, 0),
+          npvG,
+          rnpvG,
+          rnpv18,
+          mktScore,
+          gfcf
+        };
+      });
+
+      if (!scored.length) return [];
+      const minR = Math.min(...scored.map(x => x.rnpvG));
+      const maxR = Math.max(...scored.map(x => x.rnpvG));
+      scored.forEach(x => {
+        const econNorm = maxR === minR ? 50 : ((x.rnpvG - minR) / (maxR - minR)) * 100;
+        const fitNorm = (x.fit / 5.0) * 100;
+        x.score = 0.50 * econNorm + 0.30 * fitNorm + 0.20 * x.mktScore;
+      });
+      scored.sort((a, b) => (b.score - a.score) || (b.rnpvG - a.rnpvG));
+      scored.forEach((x, idx) => { x.rank = idx + 1; });
+      return scored;
+    }
+
+    const sliceNames = Object.keys(DATA.slices);
+    const currSel = document.getElementById("currSlice");
+    const prevSel = document.getElementById("prevSlice");
+    sliceNames.forEach((name, idx) => {
+      currSel.add(new Option(name, name, idx === 0, idx === 0));
+    });
+    prevSel.add(new Option("Не сравнивать", "NONE", false, false));
+    sliceNames.forEach((name, idx) => {
+      prevSel.add(new Option(name, name, idx === 1, idx === 1));
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    let lastRanked = [];
+
+    function renderAll() {
+      const currName = currSel.value;
+      const prevName = prevSel.value;
+      const disFilter = document.getElementById("diseaseFilter").value;
+      const pricePct = Number(document.getElementById("priceSlider").value);
+      const somPct = Number(document.getElementById("somSlider").value);
+      const shift = Number(document.getElementById("shiftSlider").value);
+      const waccPct = Number(document.getElementById("waccSlider").value);
+
+      document.getElementById("priceVal").textContent = pricePct + "%";
+      document.getElementById("somVal").textContent = somPct + "%";
+      document.getElementById("shiftVal").textContent = (shift > 0 ? "+" : "") + shift + " лет";
+      document.getElementById("waccVal").textContent = waccPct + "%";
+
+      const currList = evaluateSlice(currName, disFilter, pricePct / 100, somPct / 100, shift, waccPct / 100);
+      const prevList = (prevName !== "NONE" && prevName !== currName)
+        ? evaluateSlice(prevName, disFilter, pricePct / 100, somPct / 100, shift, waccPct / 100)
+        : [];
+
+      const prevMap = {};
+      prevList.forEach(p => { prevMap[p.disease + "|" + p.mol_key] = p; });
+
+      currList.forEach(c => {
+        const key = c.disease + "|" + c.mol_key;
+        if (!prevList.length) {
+          c.shift = "—";
+          c.event = "Базовый срез";
+        } else if (!prevMap[key]) {
+          c.shift = "NEW";
+          c.event = "Новый кандидат в выпуске";
+        } else {
+          const pr = prevMap[key];
+          const d = pr.rank - c.rank;
+          c.shift = d > 0 ? "+" + d : (d < 0 ? String(d) : "0");
+          const ev = [];
+          if (pr.molecule !== c.molecule) ev.push(`Код→МНН (${pr.molecule}→${c.molecule})`);
+          if (pr.phase !== c.phase) ev.push(`Фаза: ${pr.phase}→${c.phase}`);
+          if (pr.fit !== c.fit) ev.push(`Fit: ${pr.fit}→${c.fit}`);
+          c.event = ev.length ? ev.join("; ") : "Без изменений";
+        }
+      });
+
+      lastRanked = currList;
+
+      // KPIs
+      document.getElementById("kpiCount").textContent = currList.length;
+      document.getElementById("kpiRaw").textContent = `Из ${DATA.slices[currName].total_raw} исходных записей`;
+      if (currList.length) {
+        document.getElementById("kpiLeader").textContent = currList[0].molecule;
+        document.getElementById("kpiLeaderSub").textContent = `Fit ${currList[0].fit}/5 • ${currList[0].disease}`;
+        document.getElementById("kpiRnpvLbl").textContent = `Макс. rNPV (${waccPct}%)`;
+        const maxR = Math.max(...currList.map(x => x.rnpvG));
+        document.getElementById("kpiMaxRnpv").textContent = (maxR >= 0 ? "+" : "") + maxR.toFixed(1) + " млн ₽";
+        document.getElementById("kpiPosCount").textContent = `${currList.filter(x => x.rnpvG > 0).length} из ${currList.length}`;
+      }
+
+      // Rank Table
+      const tbody = document.querySelector("#rankTable tbody");
+      tbody.innerHTML = "";
+      currList.forEach(c => {
+        const tr = document.createElement("tr");
+        const qaBadge = c.qa === "ОК"
+          ? `<span class="badge b-ok">ОК</span>`
+          : `<span class="badge b-warn">${c.qa}</span>`;
+        const shBadge = c.shift === "NEW"
+          ? `<span class="badge b-new">NEW</span>`
+          : `<strong>${c.shift}</strong>`;
+        tr.innerHTML = `
+          <td><strong>${c.rank}</strong></td>
+          <td><strong>${c.molecule}</strong></td>
+          <td>${c.disease}</td>
+          <td>${c.track}</td>
+          <td>${c.phase}</td>
+          <td class="num">${c.fit}</td>
+          <td class="num">${c.launchYr}</td>
+          <td class="num">${c.rev15.toLocaleString("ru-RU", {minimumFractionDigits:1, maximumFractionDigits:1})}</td>
+          <td class="num ${c.npvG >= 0 ? "pos" : "neg"}">${(c.npvG >= 0 ? "+" : "") + c.npvG.toFixed(1)}</td>
+          <td class="num ${c.rnpvG >= 0 ? "pos" : "neg"}">${(c.rnpvG >= 0 ? "+" : "") + c.rnpvG.toFixed(1)}</td>
+          <td class="num ${c.rnpv18 >= 0 ? "pos" : "neg"}">${(c.rnpv18 >= 0 ? "+" : "") + c.rnpv18.toFixed(1)}</td>
+          <td class="num"><strong>${c.score.toFixed(1)}</strong></td>
+          <td>${qaBadge}</td>
+          <td>${shBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Bar Chart
+      document.getElementById("chartTitle").textContent = `Stage-Gate rNPV с господдержкой (${waccPct}%), млн ₽`;
+      const chartBox = document.getElementById("rnpvChart");
+      chartBox.innerHTML = "";
+      const maxAbs = Math.max(1, ...currList.map(x => Math.abs(x.rnpvG)));
+      currList.forEach(c => {
+        const pct = Math.min(100, Math.round((Math.abs(c.rnpvG) / maxAbs) * 100));
+        const color = c.rnpvG >= 0 ? "#16a34a" : "#dc2626";
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <div class="bar-lbl" title="${c.molecule}">${c.rank}. ${c.molecule}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+          <div class="bar-num" style="color:${color}">${(c.rnpvG >= 0 ? "+" : "") + c.rnpvG.toFixed(1)}</div>
+        `;
+        chartBox.appendChild(row);
+      });
+
+      // Dossier selector
+      const dSel = document.getElementById("dossierSelect");
+      const prevSelectedMol = dSel.value;
+      dSel.innerHTML = "";
+      currList.forEach(c => dSel.add(new Option(`${c.rank}. ${c.molecule} (${c.disease})`, c.molecule)));
+      if (currList.some(c => c.molecule === prevSelectedMol)) dSel.value = prevSelectedMol;
+      renderDossier(waccPct);
+
+      // Diff tab
+      const diffBox = document.getElementById("diffContent");
+      if (!prevList.length) {
+        diffBox.innerHTML = `<div class="rec-box rec-info">Выберите предыдущий срез в верхнем блоке параметров, чтобы увидеть сравнение «Было → Стало».</div>`;
+      } else {
+        const currKeys = new Set(currList.map(c => c.disease + "|" + c.mol_key));
+        const dropped = prevList.filter(p => !currKeys.has(p.disease + "|" + p.mol_key));
+        let html = `<div class="table-wrap"><table><thead><tr>
+          <th>Тек. №</th><th>Сдвиг</th><th>Молекула</th><th>Болезнь</th><th>Фаза</th><th>Fit</th><th class="num">rNPV (${waccPct}%)</th><th>Событие среза</th>
+        </tr></thead><tbody>`;
+        currList.forEach(c => {
+          html += `<tr>
+            <td><strong>${c.rank}</strong></td>
+            <td><strong>${c.shift}</strong></td>
+            <td><strong>${c.molecule}</strong></td>
+            <td>${c.disease}</td>
+            <td>${c.phase}</td>
+            <td>${c.fit}</td>
+            <td class="num ${c.rnpvG >= 0 ? "pos" : "neg"}">${(c.rnpvG >= 0 ? "+" : "") + c.rnpvG.toFixed(1)}</td>
+            <td>${c.event}</td>
+          </tr>`;
+        });
+        html += `</tbody></table></div>`;
+        if (dropped.length) {
+          html += `<p style="margin-top:14px;font-weight:700;color:var(--navy)">Кандидаты из прошлого среза без новых событий в текущем периоде:</p>
+          <div class="table-wrap"><table><thead><tr><th>Пред. №</th><th>Молекула</th><th>Болезнь</th><th>Фаза</th><th>Fit</th><th class="num">Пред. rNPV</th></tr></thead><tbody>`;
+          dropped.forEach(d => {
+            html += `<tr><td>${d.rank}</td><td>${d.molecule}</td><td>${d.disease}</td><td>${d.phase}</td><td>${d.fit}</td><td class="num">${d.rnpvG.toFixed(1)}</td></tr>`;
+          });
+          html += `</tbody></table></div>`;
+        }
+        diffBox.innerHTML = html;
+      }
+    }
+
+    function renderDossier(waccPct) {
+      const mol = document.getElementById("dossierSelect").value;
+      const c = lastRanked.find(x => x.molecule === mol);
+      const box = document.getElementById("dossierContent");
+      if (!c) { box.innerHTML = ""; return; }
+
+      const note = CLINICAL_NOTES[c.mol_key] || [
+        "info",
+        "Требуется экспертная верификация протокола",
+        "Кандидат отобран по формальным критериям; перед принятием решения необходимо проверить патентный статус и дизайн КИ."
+      ];
+      const cls = note[0] === "good" ? "rec-good" : (note[0] === "bad" ? "rec-bad" : "rec-info");
+
+      let cfBars = "";
+      const maxCf = Math.max(1, ...c.gfcf.map(v => Math.abs(v)));
+      c.gfcf.forEach((val, idx) => {
+        const w = Math.min(100, Math.round((Math.abs(val) / maxCf) * 100));
+        const col = val >= 0 ? "#2f5597" : "#d97706";
+        cfBars += `<div class="bar-row">
+          <div class="bar-lbl" style="width:65px">${YEARS[idx]}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${col}"></div></div>
+          <div class="bar-num" style="color:${col}">${(val >= 0 ? "+" : "") + val.toFixed(1)}</div>
+        </div>`;
+      });
+
+      box.innerHTML = `
+        <div class="rec-box ${cls}"><strong>${note[1]}:</strong> ${note[2]}</div>
+        <div class="grid-3" style="margin-bottom:10px">
+          <div class="kpi"><div class="kpi-lbl">Стадия и выборка</div><div class="kpi-val">${c.phase}</div><div class="kpi-sub">N = ${c.n} пац. • Fit ${c.fit}/5</div></div>
+          <div class="kpi"><div class="kpi-lbl">Выручка РФ (15 лет)</div><div class="kpi-val">${c.rev15.toLocaleString("ru-RU", {maximumFractionDigits:1})} млн ₽</div><div class="kpi-sub">Запуск: ${c.launchYr} г.</div></div>
+          <div class="kpi"><div class="kpi-lbl">Stage-Gate rNPV (${waccPct}%)</div><div class="kpi-val">${(c.rnpvG >= 0 ? "+" : "") + c.rnpvG.toFixed(1)} млн ₽</div><div class="kpi-sub">NPV: ${(c.npvG >= 0 ? "+" : "") + c.npvG.toFixed(1)} млн ₽</div></div>
+        </div>
+        <ul style="margin:8px 0;padding-left:20px;font-size:0.9rem">
+          <li><strong>Спонсор:</strong> ${c.sponsor} (${c.country})</li>
+          <li><strong>Когорта РФ:</strong> ${c.cohort} (SAM: <strong>${c.samPatients.toLocaleString("ru-RU")} пац./год</strong>, пик охвата: <strong>${c.peakPatients.toLocaleString("ru-RU")} пац./год</strong>)</li>
+          <li><strong>Трек:</strong> ${c.track} | <strong>Цена (без НДС):</strong> ${c.price2026.toLocaleString("ru-RU")} ₽/курс (${c.jnvlpStatus})</li>
+          <li><strong>Контроль качества (QA):</strong> ${c.qa} | <strong>Источник:</strong> ${c.id}</li>
+        </ul>
+        ${c.quote ? `<blockquote>«${c.quote}»</blockquote>` : ""}
+        ${c.summary ? `<p style="font-size:0.88rem"><strong>Резюме исследования:</strong> ${c.summary}</p>` : ""}
+        <div style="font-weight:700;color:var(--navy);margin:12px 0 6px;font-size:0.9rem">Денежный поток проекта с господдержкой (2026–2040, млн ₽):</div>
+        ${cfBars}
+      `;
+    }
+
+    ["currSlice", "prevSlice", "diseaseFilter", "priceSlider", "somSlider", "shiftSlider", "waccSlider"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderAll);
+    });
+    document.getElementById("dossierSelect").addEventListener("change", () => {
+      renderDossier(Number(document.getElementById("waccSlider").value));
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const headers = ["№", "Молекула", "Болезнь", "Трек", "Фаза", "Fit", "Запуск", "Выручка_15л_млн", "NPV_гос_млн", "rNPV_гос_млн", "rNPV_18_млн", "Рейтинг", "QA", "Сдвиг"];
+      const lines = [headers.join(";")];
+      lastRanked.forEach(c => {
+        lines.push([c.rank, c.molecule, c.disease, c.track, c.phase, c.fit, c.launchYr, c.rev15.toFixed(1), c.npvG.toFixed(1), c.rnpvG.toFixed(1), c.rnpv18.toFixed(1), c.score.toFixed(1), c.qa, c.shift].join(";"));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], {type: "text/csv;charset=utf-8;"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Izvarino_Radar_Scenario.csv";
+      a.click();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
